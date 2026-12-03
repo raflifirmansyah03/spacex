@@ -16,6 +16,11 @@ class DashboardController extends GetxController {
   final totalRuangan = 0.obs;
   final totalBooking = 0.obs;
   final tersedia = 0.obs;
+  final dashboardError = ''.obs;
+
+  final selectedTab = 0.obs;
+  final selectedCategory = 'Semua'.obs;
+  final searchText = ''.obs;
 
   @override
   void onInit() {
@@ -29,6 +34,7 @@ class DashboardController extends GetxController {
   void fetchDashboard() async {
     if (isLoading.value) return;
     isLoading.value = true;
+    dashboardError.value = '';
     try {
       final response = await http.get(
         Uri.parse('http://127.0.0.1:8000/api/dashboard'),
@@ -46,9 +52,12 @@ class DashboardController extends GetxController {
         totalRuangan.value = data.totalRuangan;
         totalBooking.value = data.totalBooking;
         tersedia.value = data.ruanganTersedia;
+      } else {
+        dashboardError.value =
+            'Gagal memuat jumlah alat (HTTP ${response.statusCode}).';
       }
     } catch (e) {
-      print(e);
+      dashboardError.value = 'Gagal memuat jumlah alat: $e';
     } finally {
       isLoading.value = false;
     }
